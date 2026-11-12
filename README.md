@@ -205,7 +205,7 @@ flutter test
 
 <div align="center">
 
-| Bankeji Ghassen | Manai Nour El Imen | Mnasri Ahmed |
+| Bankaji Ghassen | Manai Nour El Imen | Mnasri Ahmed |
 | :---: | :---: | :---: |
 | **Rkik Yassine** | **Segni Hela** | **Trabelsi Nour** |
 
