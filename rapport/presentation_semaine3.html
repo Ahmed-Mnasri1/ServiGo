@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiGo · Présentation Semaine 3 (SUP'COM)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0b1120;
+    --navy-card: #161e31;
+    --border-dark: #27334e;
+    --blue-brand: #02569b;
+    --blue-accent: #2563eb;
+    --amber: #d97706;
+    --green: #10b981;
+    --red: #dc2626;
+    --text-light: #f8fafc;
+    --text-muted: #94a3b8;
+    --text-dark: #0f172a;
+    --card-bg: #ffffff;
+    --border-light: #e2e8f0;
+    --bg-light: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: #060911;
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+    min-height: 100vh;
+  }
+  header.top-bar {
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .brand-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .actions { display: flex; gap: 12px; }
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+  }
+  .btn-primary { background: var(--blue-accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #1e293b; color: var(--text-light); border: 1px solid #334155; }
+
+  /* Deck Layout */
+  .deck-container {
+    width: 100%;
+    max-width: 1180px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .slide-card {
+    background: #ffffff;
+    color: var(--text-dark);
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #cbd5e1;
+  }
+  .slide-card.dark {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    border-color: var(--border-dark);
+  }
+  .slide-header {
+    padding: 20px 28px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .slide-tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: var(--blue-accent);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+    border: 1px solid #bfdbfe;
+  }
+  .slide-card.dark .slide-tag {
+    background: var(--navy-card);
+    color: var(--amber);
+    border-color: var(--border-dark);
+  }
+  .slide-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--text-dark);
+  }
+  .slide-card.dark .slide-title { color: #ffffff; }
+  .slide-counter {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .slide-body {
+    padding: 12px 28px 26px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .hero-box {
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-light);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .slide-card.dark .hero-box {
+    background: var(--navy-card);
+    border-color: var(--border-dark);
+  }
+  .hero-box-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .hero-box-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+  }
+  .slide-card.dark .hero-box-title { color: #ffffff; }
+  .hero-box ul { list-style: none; }
+  .hero-box li {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #334155;
+  }
+  .slide-card.dark .hero-box li { color: #cbd5e1; }
+  .hero-box li::before {
+    content: "•";
+    color: var(--blue-accent);
+    font-weight: bold;
+    font-size: 16px;
+    line-height: 1;
+  }
+  .image-stage {
+    background: #f1f5f9;
+    border-radius: 12px;
+    border: 1.5px solid #cbd5e1;
+    overflow: hidden;
+    text-align: center;
+    padding: 8px;
+    margin-bottom: 14px;
+  }
+  .image-stage img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+  }
+  .pill-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .mini-pill {
+    background: #ffffff;
+    border: 1.2px solid var(--border-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .mini-pill b {
+    display: block;
+    font-size: 12.5px;
+    color: var(--blue-brand);
+    margin-bottom: 2px;
+  }
+  .mini-pill span {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div>
+    <div class="brand-tag">SUP'COM · Mobile Dev Project · Academic Year 2025/2026</div>
+    <div style="font-size: 18px; font-weight: 700;">ServiGo — Présentation Épurée & Walkthrough Prototype (8 Slides)</div>
+  </div>
+  <div class="actions">
+    <a href="../ServiGo_Presentation_Semaine3.pptx" class="btn btn-primary" download>Télécharger le PPTX</a>
+    <button onclick="window.print()" class="btn btn-secondary">Imprimer / PDF</button>
+  </div>
+</header>
+
+<main class="deck-container">
+
+  <!-- SLIDE 1 -->
+  <div class="slide-card dark">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">SUP'COM · DÉVELOPPEMENT MOBILE · SEMAINE 03</div>
+        <div class="slide-title" style="font-size: 38px; line-height: 1.1; margin-top: 8px;">ServiGo</div>
+      </div>
+      <div class="slide-counter">01 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div style="font-size: 19px; font-weight: 600; color: #bae6fd; margin-bottom: 6px;">
+        Diagramme de Cas d'Utilisation, Maquettes & Prototypes Ergonomiques
+      </div>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px;">
+        Mise en relation directe entre clients et artisans de proximité en Tunisie (Flutter MVP)
+      </p>
+
+      <div class="grid-4" style="margin-bottom: 24px;">
+        <div class="hero-box" style="padding: 14px;">
+          <div style="font-size: 14px; font-weight: 700; color: #fff;">UML Use Case</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Modélisation StarUML</div>
+        </div>
+        <div class="hero-box" style="padding: 14px;">
+          <div style="font-size: 14px; font-weight: 700; color: #fff;">Wireframes</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Navigation Basse Fidélité</div>
+        </div>
+        <div class="hero-box" style="padding: 14px;">
+          <div style="font-size: 14px; font-weight: 700; color: #fff;">Prototypes UI</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Happy Path & Échecs</div>
+        </div>
+        <div class="hero-box" style="padding: 14px;">
+          <div style="font-size: 14px; font-weight: 700; color: #fff;">Ergonomie</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">8 Critères Bastien & Scapin</div>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border-dark); padding-top: 14px; font-size: 12px; color: #94a3b8; display: flex; justify-content: space-between;">
+        <span><strong>Équipe :</strong> Bankaji Ghassen · Manai Nour El Imen · Mnasri Ahmed · Rkik Yassine · Segni Hela · Trabelsi Nour</span>
+        <span><strong>Encadrement :</strong> Dr. Maroua Nouioua · Novembre 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Cadrage Produit</div>
+        <div class="slide-title">Périmètre du MVP : 2 Acteurs & 3 Piliers</div>
+      </div>
+      <div class="slide-counter">02 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--red);">Constat</div>
+          <div class="hero-box-title">1. Le Problème Réel</div>
+          <ul>
+            <li>Bouche-à-oreille opaque et lent</li>
+            <li>Prix & compétences jamais vérifiés</li>
+            <li>Artisans invisibles en ligne</li>
+            <li>Aucun recours lors des litiges</li>
+          </ul>
+        </div>
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--blue-brand);">Architecture</div>
+          <div class="hero-box-title">2. Modèle ServiGo</div>
+          <ul>
+            <li>Annuaire géolocalisé de confiance</li>
+            <li>Deux acteurs : Client & Artisan</li>
+            <li>Zéro rôle administrateur fictif</li>
+            <li>Validation automatique par SMS</li>
+          </ul>
+        </div>
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--green);">Expérience</div>
+          <div class="hero-box-title">3. Le Parcours 1-Tap</div>
+          <ul>
+            <li>Recherche métier & gouvernorat</li>
+            <li>Profils avec avis vérifiés post-contact</li>
+            <li>Appel direct & WhatsApp immédiat</li>
+            <li>Commutateur Disponible / Occupé</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Partie 1 · Spécification UML</div>
+        <div class="slide-title">Diagramme de Cas d'Utilisation Global (StarUML)</div>
+      </div>
+      <div class="slide-counter">03 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div style="display: grid; grid-template-columns: 2.3fr 1fr; gap: 18px;">
+        <div class="image-stage" style="margin-bottom: 0;">
+          <img src="../week3_assets/use_case_diagram.png" alt="Diagramme de Cas d'Utilisation UML ServiGo">
+        </div>
+        <div class="hero-box">
+          <div style="font-size: 11px; font-weight: 800; color: var(--blue-brand); text-transform: uppercase; margin-bottom: 12px;">Points Clés UML</div>
+          <ul style="font-size: 12.5px;">
+            <li><strong>Acteur Client :</strong> Recherche, fiche profil, appel direct 1-tap et notation.</li>
+            <li><strong>Acteur Artisan :</strong> Profil métier et switch de disponibilité.</li>
+            <li><strong>Relations &lt;&lt;include&gt;&gt; :</strong> Affichage profil et contact découlent de la recherche.</li>
+            <li><strong>Relations &lt;&lt;extend&gt;&gt; :</strong> Notation et signalement autorisés après contact.</li>
+            <li><strong>Systèmes Externes :</strong> Firebase SMS (OTP) et passerelles Appel/WhatsApp.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Partie 2 · Conception Basse Fidélité</div>
+        <div class="slide-title">Maquettes Filaires & Flux de Navigation (Balsamiq)</div>
+      </div>
+      <div class="slide-counter">04 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="image-stage">
+        <img src="../week3_assets/wireframes_flow.png" alt="Wireframes Flux Navigation ServiGo">
+      </div>
+      <div class="pill-bar">
+        <div class="mini-pill">
+          <b>⚡ 1-Tap Direct</b>
+          <span>Appel vocal ou message WhatsApp immédiat sans formulaire lourd.</span>
+        </div>
+        <div class="mini-pill">
+          <b>🧭 Guidage Visuel</b>
+          <span>Catégorisation claire par métiers et filtrage par zone géographique.</span>
+        </div>
+        <div class="mini-pill">
+          <b>🔄 Maîtrise Artisan</b>
+          <span>Interrupteur instantané pour suspendre les sollicitations en intervention.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: STEP BY STEP HAPPY PATH -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Partie 3 · Prototypes Haute Fidélité</div>
+        <div class="slide-title">Parcours Prototype Étape par Étape : Le Happy Path</div>
+      </div>
+      <div class="slide-counter">05 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="image-stage">
+        <img src="../week3_assets/flow_happy_path.png" alt="Parcours Client Étape par Étape ServiGo">
+      </div>
+      <div class="pill-bar">
+        <div class="mini-pill">
+          <b style="color: var(--blue-accent);">1. Découverte Immédiate</b>
+          <span>Recherche par métier & gouvernorat sans inscription obligatoire préalable.</span>
+        </div>
+        <div class="mini-pill">
+          <b style="color: var(--blue-accent);">2. Contact 1-Tap Natif</b>
+          <span>Bascule directe vers le téléphone ou WhatsApp sans intermédiaire.</span>
+        </div>
+        <div class="mini-pill">
+          <b style="color: var(--blue-accent);">3. Confiance Post-Contact</b>
+          <span>Avis et notes 5 étoiles certifiés possibles uniquement après échange réel.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: FAILURE STATES & EDGE CASES -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Gestion des Pannes & Litiges</div>
+        <div class="slide-title">Cas d'Échec & Recours de l'App (When Things Fail)</div>
+      </div>
+      <div class="slide-counter">06 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="image-stage">
+        <img src="../week3_assets/flow_failure_states.png" alt="Gestion des Cas d'Échec et Litiges ServiGo">
+      </div>
+      <div class="pill-bar">
+        <div class="mini-pill">
+          <b style="color: var(--amber);">⚠️ Artisan Indisponible</b>
+          <span>Bannière explicite d'artisan complet + suggestion immédiate d'un profil proche.</span>
+        </div>
+        <div class="mini-pill">
+          <b style="color: var(--blue-accent);">🔍 0 Résultat / Zone Vide</b>
+          <span>Prévention de l'abandon utilisateur avec élargissement du rayon à 30 km.</span>
+        </div>
+        <div class="mini-pill">
+          <b style="color: var(--red);">🚩 Litige & Malfaçon</b>
+          <span>Formulaire structuré de signalement avec motifs cochables pour protéger les 2 parties.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: ERGONOMIE ANNOTEE -->
+  <div class="slide-card">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Qualité Ergonomique</div>
+        <div class="slide-title">Validation Ergonomique sur l'Interface (Bastien & Scapin)</div>
+      </div>
+      <div class="slide-counter">07 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="image-stage">
+        <img src="../week3_assets/ergo_annotated_screen.png" alt="Validation Ergonomique Interface Bastien et Scapin ServiGo">
+      </div>
+      <div style="background: #ffffff; border: 1.2px solid var(--border-light); border-radius: 10px; padding: 12px 18px; font-size: 12px; color: #475569;">
+        <strong style="color: var(--blue-brand); text-transform: uppercase;">Synthèse Ergonomique Formelle :</strong>
+        1. Guidage  ·  2. Charge minimale  ·  3. Contrôle explicite  ·  4. Adaptabilité  ·  5. Gestion des erreurs  ·  6. Cohérence M3  ·  7. Signifiance  ·  8. Compatibilité.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: FEUILLE DE ROUTE -->
+  <div class="slide-card dark">
+    <div class="slide-header">
+      <div>
+        <div class="slide-tag">Perspectives & Transition</div>
+        <div class="slide-title">Feuille de Route : Transition vers le Développement Flutter</div>
+      </div>
+      <div class="slide-counter">08 / 08</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--blue-accent);">Semaine 4</div>
+          <div class="hero-box-title" style="font-size: 15px;">Frontend & Thème Flutter</div>
+          <ul>
+            <li>Architecture modulaire Flutter</li>
+            <li>Implémentation Material Design 3</li>
+            <li>Écran Auth SMS (Firebase OTP)</li>
+            <li>Grille de découverte des métiers</li>
+          </ul>
+        </div>
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--amber);">Semaine 5</div>
+          <div class="hero-box-title" style="font-size: 15px;">Profils & Intents Natifs</div>
+          <ul>
+            <li>Fiches profils complètes des artisans</li>
+            <li>Intégration Appel direct & WhatsApp</li>
+            <li>Synchronisation Cloud Firestore</li>
+            <li>Interrupteur temps réel de disponibilité</li>
+          </ul>
+        </div>
+        <div class="hero-box">
+          <div class="hero-box-tag" style="color: var(--green);">Semaines 6-7</div>
+          <div class="hero-box-title" style="font-size: 15px;">Avis & Tests Utilisateurs</div>
+          <ul>
+            <li>Système de notation post-contact</li>
+            <li>Canal de signalement de litiges</li>
+            <li>Tests fonctionnels sur Android</li>
+            <li>Retours utilisateurs avec artisans</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="background: rgba(37,99,235,0.18); border: 1.5px solid var(--blue-accent); border-radius: 10px; padding: 16px; text-align: center;">
+        <div style="font-size: 17px; font-weight: 700; color: #ffffff;">Merci pour votre attention !</div>
+        <div style="font-size: 12.5px; color: #93c5fd; margin-top: 4px;">Session d'Échanges & Questions — Dr. Maroua Nouioua</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer style="margin-top: 40px; text-align: center; font-size: 12.5px; color: var(--text-muted);">
+  SUP'COM · École Supérieure des Communications de Tunis · Projet Mobile 2025/2026
+</footer>
+
+</body>
+</html>
