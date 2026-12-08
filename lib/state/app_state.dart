@@ -205,6 +205,9 @@ class AppState extends ChangeNotifier {
       return create || !local ? 'phone_offline' : null;
     }
     if (create) {
+      // The database says the number is free: an account left on this phone
+      // (wiped or released since) must not block the sign up.
+      if (cloudState == PhoneState.free) return null;
       return local || cloudState == PhoneState.taken ? 'phone_taken' : null;
     }
     return local || cloudState == PhoneState.taken ? null : 'phone_unknown';
@@ -220,6 +223,16 @@ class AppState extends ChangeNotifier {
     String? lastName,
   }) async {
     await cloud.authenticate(phone, password, create: create);
+    if (create && auth.accountFor(phone, role) != null) {
+      // A leftover of an account the database no longer has: start clean.
+      if (role == UserRole.provider) {
+        _providers.remove(phone);
+      } else {
+        prefs?.remove('contacts_$phone');
+        prefs?.remove('favorites_$phone');
+      }
+      await auth.deleteAccount(phone, role);
+    }
     var draft =
         role == UserRole.provider &&
         auth.accountFor(phone, UserRole.provider) == null;

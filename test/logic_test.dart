@@ -252,6 +252,34 @@ void main() {
       expect(cloud.reviewed, ['p1:4:Client']);
     });
 
+    test('an account left on the phone does not block a number the database no longer has', () async {
+      final state = testState(
+        account: clientAccount('44112447'),
+        cloud: FakeCloud(),
+      );
+      // the database says "free" (it was wiped): the sign up is allowed
+      expect(
+        await state.checkPhone('44112447', UserRole.client, create: true),
+        isNull,
+      );
+      await state.signOut();
+      await state.signIn(
+        '44112447',
+        testPassword,
+        role: UserRole.client,
+        create: true,
+        firstName: 'Neuf',
+        lastName: 'Compte',
+      );
+      expect(state.account!.firstName, 'Neuf');
+      // but a number the database knows is still refused
+      final taken = testState(cloud: FakeCloud(phones: {'client_22345678'}));
+      expect(
+        await taken.checkPhone('22345678', UserRole.client, create: true),
+        'phone_taken',
+      );
+    });
+
     test(
       'if the profile cannot be read, nobody is signed in (no empty save)',
       () async {
@@ -918,11 +946,12 @@ void main() {
 
         // A new sign in connects again with the same number.
         await state.signOut();
+        cloud.passwords['98765432'] = testPassword;
         await state.signIn(
           '98765432',
           testPassword,
           role: UserRole.provider,
-          create: true,
+          create: false,
         );
         await pumpEventQueue();
         expect(cloud.signedIn, ['98765432']);

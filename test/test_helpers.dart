@@ -91,10 +91,10 @@ class FakeCloud extends CloudStore {
   FakeCloud({
     this.providers = const [],
     this.fails = false,
-    this.phones = const {},
+    Set<String> phones = const {},
     this.failsRestore = false,
     this.sessionOk = true,
-  });
+  }) : phones = {...phones};
 
   /// Passwords of the numbers (a password is made at the first sign up).
   final Map<String, String> passwords = {};
@@ -197,6 +197,7 @@ class FakeCloud extends CloudStore {
   }) async {
     _check();
     signedIn.add(phone);
+    phones.add('${role.name}_$phone'); // the database records the number
   }
 
   final List<String> contacted = [];
