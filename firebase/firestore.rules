@@ -1,0 +1,148 @@
+rules_version = '2';
+
+// ServiGo · règles Firestore. Elles sont la vraie sécurité : l'app peut être
+// modifiée par n'importe qui, ces règles s'appliquent côté serveur Google.
+// Admin = l'identifiant du compte admin (liste fermée ci-dessous).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['yAmDPsrYyrONMesVWbHL8QFGRaD2']; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function changed(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(keys);
+    }
+
+    // ---- Clients : clients/{uid} = { phone, firstName, lastName, createdAt }
+    // Les prestataires ont leur propre table (providers), avec leur numéro.
+    match /clients/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['phone', 'createdAt', 'firstName', 'lastName']);
+      allow update: if isMe(uid) && !changed(['phone', 'createdAt']);
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // ---- Numéros : phones/{rôle_numéro} = { uid, createdAt }. Un numéro = un compte client et un compte prestataire.
+    // `get` seulement (pas de liste) ; créé une fois, jamais modifié ; supprimé par son propriétaire.
+    match /phones/{phone} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if isMe(request.resource.data.uid)
+        && phone.matches('(client|provider)_[0-9]{8}')
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
+      allow delete: if isMe(resource.data.uid) || isAdmin();
+    }
+
+    // ---- Prestataires : providers/{uid}
+    // Les clients lisent les profils enregistrés, non suspendus et VÉRIFIÉS par l'admin.
+    // Les requêtes de l'app doivent donc filtrer `saved`, `suspended == false` et `verification == 'verified'`.
+    match /providers/{uid} {
+      allow read: if (resource.data.saved == true && resource.data.suspended == false
+          && resource.data.verification == 'verified')
+        || isMe(uid) || isAdmin();
+
+      // Jamais de vérification ni de note choisies par le prestataire.
+      allow create: if isMe(uid)
+        && request.resource.data.verification == 'pending'
+        && request.resource.data.suspended == false
+        && request.resource.data.ratingCount == 0
+        && request.resource.data.ratingAvg == 0;
+      allow update: if isAdmin()
+        || (isMe(uid) && !changed(['verification', 'suspended', 'rejectReason', 'verifiedAt', 'ratingAvg', 'ratingCount']))
+        // Après un refus, un nouveau document renvoie le profil en vérification (rien d'autre).
+        || (isMe(uid) && resource.data.verification == 'rejected' && request.resource.data.verification == 'pending'
+            && !changed(['suspended', 'verifiedAt', 'ratingAvg', 'ratingCount']));
+      allow delete: if isMe(uid) || isAdmin();
+
+      // Photo de profil (`profile`) et photos de travaux (`w0`, `w1`...) : le propriétaire
+      // et l'admin. shortcut: les clients ne les lisent pas encore (l'app n'affiche que les
+      // fichiers locaux) ; à ouvrir quand l'affichage côté client sera fait.
+      match /photos/{photo} {
+        allow read: if isMe(uid) || isAdmin();
+        allow create, update: if isMe(uid) && photo.matches('profile|w[0-9]|w1[01]')
+          && request.resource.data.keys().hasOnly(['data', 'mime', 'sig', 'updatedAt'])
+          && request.resource.data.data is string && request.resource.data.data.size() < 900000
+          && request.resource.data.mime == 'image/jpeg';
+        allow delete: if isMe(uid) || isAdmin();
+      }
+
+      // Chemins des CIN et diplômes : le propriétaire et l'admin seulement.
+      // Jamais lisibles par un client.
+      match /private/{doc} {
+        allow read: if isMe(uid) || isAdmin();
+        // Image réduite en texte (base64) : un document Firestore ne dépasse pas 1 Mo.
+        allow create, update: if isMe(uid) && doc in ['cin', 'diploma']
+          && request.resource.data.keys().hasOnly(['data', 'mime', 'sig', 'updatedAt'])
+          && request.resource.data.data is string && request.resource.data.data.size() < 900000
+          && request.resource.data.mime == 'image/jpeg';
+        allow delete: if isMe(uid) || isAdmin();
+      }
+    }
+
+    // ---- Contacts : contacts/{clientUid_providerUid}, un par couple.
+    // Cet id fixe sert aux avis : un avis exige que ce document existe.
+    match /contacts/{id} {
+      allow read: if isAdmin()
+        || (signedIn() && (resource.data.clientId == request.auth.uid || resource.data.providerId == request.auth.uid));
+      allow create, update: if signedIn()
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.providerId != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.providerId
+        && request.resource.data.kind in ['call', 'whatsapp']
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // ---- Avis : reviews/{providerUid_clientUid}, un par client.
+    match /reviews/{id} {
+      allow read: if resource.data.hidden == false
+        || (signedIn() && resource.data.authorId == request.auth.uid) || isAdmin();
+
+      // Seulement après un contact avec ce prestataire.
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.providerId != request.auth.uid
+        && id == request.resource.data.providerId + '_' + request.auth.uid
+        && exists(/databases/$(database)/documents/contacts/$(request.auth.uid + '_' + request.resource.data.providerId))
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() <= 1000
+        && request.resource.data.hidden == false;
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid
+            && !changed(['hidden', 'authorId', 'providerId'])
+            && request.resource.data.stars is int
+            && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+            && request.resource.data.text.size() <= 1000);
+      allow delete: if isAdmin() || (signedIn() && resource.data.authorId == request.auth.uid);
+    }
+
+    // ---- Favoris : clients/{uid}/favorites/{providerUid}
+    match /clients/{uid}/favorites/{providerId} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if isMe(uid);
+    }
+
+    // ---- Signalements : on en crée, seul l'admin les lit et les clôt.
+    match /reports/{id} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 100
+        && request.resource.data.details.size() <= 1000;
+      allow read, update: if isAdmin();
+    }
+
+    // ---- Journal admin : on ajoute, on ne modifie ni ne supprime jamais.
+    match /audit/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.adminId == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
+    // Tout le reste est fermé.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

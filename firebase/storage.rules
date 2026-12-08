@@ -1,0 +1,39 @@
+rules_version = '2';
+
+// ServiGo · règles Storage. Le premier dossier du chemin est l'uid du propriétaire.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.uid in ['yAmDPsrYyrONMesVWbHL8QFGRaD2']; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    // Image seulement, 5 Mo au plus.
+    function okImage() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    // Photos de profil et de travaux : visibles par tous.
+    match /photos/{uid}/{file} {
+      allow read: if true;
+      allow write: if isMe(uid) && okImage();
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // CIN : le propriétaire écrit, lui et l'admin lisent. Personne d'autre, jamais.
+    match /cin/{uid}/{file} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if isMe(uid) && okImage();
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // Diplômes : même règle que la CIN.
+    match /diplomas/{uid}/{file} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if isMe(uid) && okImage();
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}
