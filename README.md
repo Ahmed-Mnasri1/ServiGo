@@ -124,7 +124,6 @@ A provider appears to clients only after the **admin** has checked their ID card
 
 ### Overview
 
-
 ```mermaid
 flowchart LR
     subgraph Phone["📱 Flutter app (Android / iOS)"]
